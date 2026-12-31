@@ -106,7 +106,7 @@
       h = (st.lines.length ? st.lines.map((x) => card(x, (y) => `${num('qty_ok', 'Mộc đạt', y.unit)}${num('qty_fail', 'Mộc hỏng', y.unit)}${txt('khuon', 'Khuôn', y.khuon)}${txt('phoi_lieu', 'Bài phối liệu', y.phoi_lieu)}`)).join('') : empty)
         + `<div class="card" id="fDown"><b>Dừng máy trong ngày</b><div class="grid"><label class="full">Dây chuyền<select data-f="line_id">${lineOpts()}</select></label>${num('downtime_min', 'Thời gian dừng', 'phút')}${txt('note', 'Nguyên nhân')}</div></div>`;
     } else if (d === 'PHAN_LOAI') {
-      h = st.lines.length ? st.lines.map((x) => card(x, (y) => `${num('qty_in', 'BTP vào chọn', y.unit)}${num('qty_a1', 'A1', y.unit)}${num('qty_a', 'A', y.unit)}${num('qty_fail', 'Phế khâu chọn', y.unit)}${num('qty_to_kho', 'Đóng hộp chuyển kho', y.unit)}${txt('note', 'Vỏ hộp / ghi chú')}`)).join('') : empty;
+      h = st.lines.length ? st.lines.map((x) => card(x, (y) => `${num('qty_in', 'BTP vào chọn', y.unit)}${num('qty_a1', 'A1', y.unit)}${num('qty_a', 'A', y.unit)}${num('qty_fail', 'Phế phẩm khâu chọn', y.unit)}${num('qty_to_kho', 'Đóng hộp chuyển kho', y.unit)}${txt('note', 'Vỏ hộp / ghi chú')}`)).join('') : empty;
     } else if (d === 'SAY_NUNG') {
       h = '<div class="card mut">Sản lượng ra lò vẫn gửi file Excel như cũ. Ở đây báo tình trạng từng lò.</div>'
         + st.prodLines.map((l) => `<div class="card" data-line="${esc(l.id)}"><b>${esc(l.name || l.code)}</b><div class="grid">
@@ -182,7 +182,7 @@
     const rows = data || []; const done = new Set(rows.map((r) => r.dept_code));
     $('rStatus').innerHTML = Object.entries(DEPTS).map(([k, v]) => `<span class="chip ${done.has(k) ? 'ok' : ''}">${esc(v)}: ${done.has(k) ? 'đã báo' : 'chưa báo'}</span>`).join('');
     $('rList').innerHTML = rows.length ? rows.map((r) => {
-      const q = [['Mộc đạt', r.qty_ok], ['Hỏng/phế', r.qty_fail], ['Vào chọn', r.qty_in], ['A1', r.qty_a1], ['A', r.qty_a], ['Chuyển kho', r.qty_to_kho], ['Dừng', r.downtime_min]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `${k} ${nf(v)}`).join(' · ');
+      const q = [['Mộc đạt', r.qty_ok], ['Hỏng/phế phẩm', r.qty_fail], ['Vào chọn', r.qty_in], ['A1', r.qty_a1], ['A', r.qty_a], ['Chuyển kho', r.qty_to_kho], ['Dừng', r.downtime_min]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `${k} ${nf(v)}`).join(' · ');
       const mine = r.created_by === st.profile?.id || st.profile?.role === 'admin';
       return `<div class="card"><b>${esc(DEPTS[r.dept_code] || '')}</b> ${r.kind === 'su_co' ? '<span class="chip bad">Sự cố</span>' : r.kind === 'hoan_thanh' ? '<span class="chip ok">Hoàn thành</span>' : ''}
         <div class="mut">${esc(r.products?.code || '')} ${esc(r.production_lines?.name || '')} · ${esc(r.created_by_name || '')} ${new Date(r.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</div>
