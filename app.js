@@ -70,6 +70,10 @@
     st.lines = lines || [];
     st.prodLines = pl.data || [];
     st.pl = st.dept === 'PHAN_LOAI' ? (await rpc('pl_pending')) || [] : [];
+    const cur = $('rOrder').value;
+    const orders = [...new Map(st.lines.filter((x) => x.order_no).map((x) => [x.order_no, x.customer || ''])).entries()];
+    $('rOrder').innerHTML = `<option value="">Tất cả đơn (${orders.length})</option>${orders.map(([o, c]) => `<option value="${esc(o)}">${esc(o)}${c ? ` – ${esc(c)}` : ''}</option>`).join('')}`;
+    if (orders.some(([o]) => o === cur)) $('rOrder').value = cur;
     renderForm();
     loadList();
   }
@@ -78,7 +82,7 @@
   const txt = (f, label, v = '', cls = '') => `<label class="${cls}">${esc(label)}<input data-f="${f}" value="${esc(v || '')}" /></label>`;
   function card(x, body) {
     const pct = Number(x.ke_hoach) > 0 ? Math.min(100, (Number(x.da_bao) / Number(x.ke_hoach)) * 100) : 0;
-    return `<div class="card prod" data-poi="${esc(x.po_item_id)}"><b>${esc(x.code)}</b> <span class="mut">${esc(x.name)}</span>
+    return `<div class="card prod" data-poi="${esc(x.po_item_id)}" data-order="${esc(x.order_no || '')}" data-kh="${Number(x.ke_hoach) || 0}"><b>${esc(x.code)}</b> <span class="mut">${esc(x.name)}</span>
       <div class="mut">${esc(x.lsx_no || '')} · ${esc(x.ma_dong || '')} · ${esc(x.line || '')}</div>
       <div class="mut">Kế hoạch <b>${nf(x.ke_hoach)}</b> ${esc(x.unit || '')} · đã báo <b>${nf(x.da_bao)}</b> · ${dvn(x.start_date)} → ${dvn(x.end_date)}</div>
       <div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="grid">${body(x)}</div></div>`;
@@ -90,7 +94,7 @@
     if (st.kind === 'su_co') {
       h = `<div class="card" id="fIssue"><div class="grid">
         <label class="full">Lò / dây chuyền<select data-f="line_id">${lineOpts()}</select></label>
-        <label class="full">Sản phẩm bị ảnh hưởng<select data-f="po_item_id"><option value="">— Không gắn sản phẩm —</option>${st.lines.map((x) => `<option value="${esc(x.po_item_id)}">${esc(x.code)} · ${esc(x.ma_dong || '')}</option>`).join('')}</select></label>
+        <label class="full">Sản phẩm bị ảnh hưởng<select data-f="po_item_id"><option value="">— Không gắn sản phẩm —</option>${st.lines.map((x) => `<option value="${esc(x.po_item_id)}">${esc(x.order_no || '')} · ${esc(x.code)} · ${esc(x.lsx_no || '')}</option>`).join('')}</select></label>
         <label class="${d === 'SAY_NUNG' ? '' : 'full'}">Loại sự cố<select data-f="issue_type">${ISSUE.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
         ${d === 'SAY_NUNG' ? `<label>Tình trạng lò<select data-f="kiln_state"><option value="">—</option><option value="giam_toc">Giảm tốc</option><option value="dung">Dừng lò</option></select></label>` : ''}
         <label class="full">Dự kiến xử lý xong<input type="datetime-local" data-f="expect_resume" /></label>
@@ -116,6 +120,7 @@
     }
     $('rForm').innerHTML = (st.kind === 'ngay' ? plHtml(st.pl) : '') + (d === 'SAY_NUNG' && st.kind === 'hoan_thanh' ? '<div class="card mut">Báo hoàn thành = chốt ngày xong nung. Tấm ốp, gạch thẻ: Phân loại được nhắc hẹn ngày đóng gói, nhập kho.</div>' : '') + h;
     $('bSend').classList.toggle('hide', st.kind === 'hoan_thanh');
+    applyFilter();
   }
   function plHtml(list) {
     if (!(list || []).length) return '';
@@ -125,6 +130,13 @@
       <div class="grid"><label>Còn bao nhiêu ngày<input type="number" inputmode="numeric" min="0" max="120" data-pl-days value="${x.con_ngay !== null && x.con_ngay >= 0 ? x.con_ngay : ''}" /></label>
         <label>Ghi chú<input data-pl-note value="${esc(x.pl_hen_note || '')}" /></label>
         <button class="btn full" data-pl-save>${x.pl_hen ? 'Cập nhật hẹn' : 'Gửi hẹn'}</button></div></div>`).join('')}</div>`;
+  }
+  function applyFilter() {
+    const o = $('rOrder').value; const zero = $('rZero').checked;
+    $('rForm').querySelectorAll('[data-poi]').forEach((c) => {
+      const ok = (!o || c.dataset.order === o) && (zero || Number(c.dataset.kh) > 0 || st.kind === 'hoan_thanh');
+      c.style.display = ok ? '' : 'none';
+    });
   }
   const val = (root, f) => root?.querySelector(`[data-f="${f}"]`)?.value?.trim() || '';
   const iso = (v) => (v ? new Date(v).toISOString() : '');
@@ -295,6 +307,8 @@
   const fromHash = () => Object.keys(HASH).find((k) => `#${HASH[k]}` === location.hash) || 'pReport';
   window.addEventListener('hashchange', () => { if (st.profile) go(fromHash()); });
   $('rDept').addEventListener('change', loadReport);
+  $('rOrder').addEventListener('change', applyFilter);
+  $('rZero').addEventListener('change', applyFilter);
   $('rDate').addEventListener('change', loadList);
   $('oSearch').addEventListener('input', renderOrders);
   $('oWarn').addEventListener('change', renderOrders);

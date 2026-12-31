@@ -76,6 +76,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
           <label>Ngày<input type="date" id="rDate" /></label>
           <label>Ca<select id="rShift"><option value="ngay">Cả ngày</option><option value="ca1">Ca 1</option><option value="ca2">Ca 2</option><option value="ca3">Ca 3</option></select></label>
         </div>
+        <label style="margin-top:8px;">Đơn hàng<select id="rOrder"><option value="">Tất cả đơn</option></select></label>
+        <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;"><input type="checkbox" id="rZero" style="width:22px;min-height:22px;" /> Hiện cả dòng không phải SX (KH = 0)</label>
         <div class="seg" id="rKinds"></div>
         <div class="chips" id="rStatus"></div>
       </div>
