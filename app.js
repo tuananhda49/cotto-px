@@ -199,7 +199,7 @@
   }
 
   // ---------- thông báo đẩy ----------
-  const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && C.vapidPublicKey;
+  const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   function b64u(s) { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); }
@@ -219,7 +219,9 @@
     try {
       if ((await Notification.requestPermission()) !== 'granted') { toast('Bạn chưa cho phép thông báo.', 'bad'); return pushUi(); }
       const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(C.vapidPublicKey) }));
+      const pub = await rpc('get_vapid_public');
+      if (!pub) { toast('Máy chủ chưa sẵn sàng gửi thông báo.', 'bad'); return pushUi(); }
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(pub) }));
       const j = sub.toJSON();
       if (await rpc('save_push_subscription', { p: { endpoint: j.endpoint, keys: j.keys, device: navigator.userAgent } })) toast('Đã bật thông báo trên máy này.', 'ok');
     } catch (e) { toast(`Không bật được: ${e.message}`, 'bad'); }
