@@ -82,7 +82,7 @@
   const txt = (f, label, v = '', cls = '') => `<label class="${cls}">${esc(label)}<input data-f="${f}" value="${esc(v || '')}" /></label>`;
   function card(x, body) {
     const pct = Number(x.ke_hoach) > 0 ? Math.min(100, (Number(x.da_bao) / Number(x.ke_hoach)) * 100) : 0;
-    return `<div class="card prod" data-poi="${esc(x.po_item_id)}" data-order="${esc(x.order_no || '')}" data-kh="${Number(x.ke_hoach) || 0}"><b>${esc(x.code)}</b> <span class="mut">${esc(x.name)}</span>
+    return `<div class="card prod" data-poi="${esc(x.po_item_id)}" data-order="${esc(x.order_no || '')}" data-kh="${Number(x.ke_hoach) || 0}"><b>${esc(x.name || x.code)}</b> <span class="mut">${esc(x.code)}</span>
       <div class="mut">${esc(x.lsx_no || '')} · ${esc(x.ma_dong || '')} · ${esc(x.line || '')}</div>
       <div class="mut">Kế hoạch <b>${nf(x.ke_hoach)}</b> ${esc(x.unit || '')} · đã báo <b>${nf(x.da_bao)}</b> · ${dvn(x.start_date)} → ${dvn(x.end_date)}</div>
       <div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="grid">${body(x)}</div></div>`;
