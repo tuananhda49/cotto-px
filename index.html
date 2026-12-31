@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1f4b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Cotto PX" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>Cotto – Báo cáo phân xưởng</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#0b1f4b;--acc:#c2410c;--ok:#15803d;--bad:#dc2626;--warn:#b45309;--soft:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2e;--ink:#e5e9f2;--mut:#94a3b8;--line:#1e2a44;--pri:#9db4ff;--soft:#16213b}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:#0b1f4b;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:650}
+header small{opacity:.75;font-size:12.5px}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{position:relative;flex:1;border:0;background:none;color:var(--mut);padding:9px 4px 8px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--acc);font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+input,select,textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.btn{border:0;border-radius:12px;padding:13px 16px;font:600 16px system-ui,sans-serif;background:var(--acc);color:#fff;min-height:48px;width:100%}
+.btn.sec{background:var(--soft);color:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.55}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:10px 4px;font:600 13.5px system-ui,sans-serif;color:var(--mut);min-height:44px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.mut{color:var(--mut);font-size:13px}
+.prod b{font-size:16px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.grid .full{grid-column:1/-1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--mut)}
+.chip.ok{background:#dcfce7;color:#166534}.chip.bad{background:#fee2e2;color:#991b1b}
+.warn{color:var(--bad);font-size:13px;margin-top:4px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:9;background:#0f172a;color:#fff;border-radius:12px;padding:12px 14px;font-size:14.5px;box-shadow:0 6px 20px #0005;display:none}
+.toast.bad{background:#991b1b}.toast.ok{background:#166534}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login h2{font-size:26px;margin:0 0 4px;color:var(--pri)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px;margin-top:6px}.kv span:nth-child(odd){color:var(--mut)}
+.pct{font-weight:700}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="vLogin" class="login hide">
+  <h2>Báo cáo phân xưởng</h2>
+  <p class="mut">Nhà máy Cotto Giếng Đáy. Đăng nhập bằng tài khoản phần mềm quản lý.</p>
+  <form id="fLogin" class="card">
+    <label>Tên đăng nhập<input id="lUser" autocomplete="username" autocapitalize="none" placeholder="vd: truong.taohinh" /></label>
+    <label style="margin-top:10px;">Mật khẩu<input id="lPass" type="password" autocomplete="current-password" /></label>
+    <button class="btn" style="margin-top:14px;" id="bLogin">Đăng nhập</button>
+  </form>
+</div>
+
+<div id="vApp" class="hide">
+  <header><h1 id="hTitle">Báo cáo công đoạn</h1><small id="hUser"></small></header>
+  <main>
+    <section id="pReport">
+      <div class="card">
+        <div class="row">
+          <label>Bộ phận<select id="rDept"></select></label>
+          <label>Ngày<input type="date" id="rDate" /></label>
+          <label>Ca<select id="rShift"><option value="ngay">Cả ngày</option><option value="ca1">Ca 1</option><option value="ca2">Ca 2</option><option value="ca3">Ca 3</option></select></label>
+        </div>
+        <div class="seg" id="rKinds"></div>
+        <div class="chips" id="rStatus"></div>
+      </div>
+      <div id="rForm"></div>
+      <button class="btn" id="bSend">Gửi báo cáo</button>
+      <p class="mut">Số theo đơn vị tính của dòng đơn. Chỉ thẻ có nhập số mới được gửi.</p>
+      <h3 style="font-size:15px;margin:18px 4px 4px;">Đã báo trong ngày</h3>
+      <div id="rList"></div>
+    </section>
+
+    <section id="pTasks" class="hide">
+      <div class="card hide" id="pushAsk"><b>Bật thông báo trên điện thoại</b>
+        <p class="mut" id="pushHint">Nhận báo ngay khi có việc đến lượt bạn, sự cố lò, đơn bị vướng mắc.</p>
+        <button class="btn" id="bPush">Bật thông báo</button></div>
+      <div id="tList"></div>
+      <h3 style="font-size:15px;margin:18px 4px 4px;">Thông báo gần đây</h3>
+      <div id="nList"></div>
+    </section>
+
+    <section id="pOrders" class="hide">
+      <div class="card">
+        <input id="oSearch" placeholder="Tìm mã đơn, mã SP, khách hàng, LSX…" />
+        <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;"><input type="checkbox" id="oWarn" style="width:22px;min-height:22px;" /> Chỉ dòng có cảnh báo</label>
+        <div class="mut" id="oSum" style="margin-top:6px;"></div>
+      </div>
+      <div id="oList"></div>
+    </section>
+
+    <section id="pMe" class="hide">
+      <div class="card"><div id="meInfo"></div></div>
+      <div class="card"><b>Thông báo</b><p class="mut" id="pushState">—</p>
+        <button class="btn sec" id="bPush2">Bật thông báo trên máy này</button></div>
+      <button class="btn sec" id="bReload">Tải lại dữ liệu</button>
+      <button class="btn sec" id="bLogout" style="margin-top:10px;">Đăng xuất</button>
+      <p class="mut">Mẹo: mở menu trình duyệt → "Thêm vào màn hình chính" để dùng như ứng dụng.</p>
+    </section>
+  </main>
+  <nav>
+    <button data-p="pReport" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M9 3h6v4H9zM8 12h8M8 16h5"/></svg>Báo cáo</button>
+    <button data-p="pTasks"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Việc<i id="tBadge" class="hide" style="position:absolute;margin-left:22px;margin-top:-4px;background:var(--bad);color:#fff;font-style:normal;font-size:11px;border-radius:9px;padding:0 6px;"></i></button>
+    <button data-p="pOrders"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Đơn hàng</button>
+    <button data-p="pMe"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Tài khoản</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
