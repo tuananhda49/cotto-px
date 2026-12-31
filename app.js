@@ -125,7 +125,7 @@
   function plHtml(list) {
     if (!(list || []).length) return '';
     return `<div class="card" style="border-color:var(--warn)"><b>Đã xong nung – hẹn ngày hoàn thành đóng gói, nhập kho</b>${list.map((x) => `<div data-pl="${esc(x.po_item_id)}" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;">
-      <b>${esc(x.order_no)}</b> · ${esc(x.code)}<div class="mut">Xong nung ${dvn(x.nung_xong)} · đã nhập ${nf(x.da_nhap)}/${nf(x.can_nhap)} ${esc(x.unit || '')} · hạn giao ${dvn(x.han_giao)}</div>
+      <b>${esc(x.order_no)}</b> · ${esc(x.code)}<div class="mut">${x.nung_xong ? `Xong nung ${dvn(x.nung_xong)}` : 'Lấy từ BTP'} · đã nhập ${nf(x.da_nhap)}/${nf(x.can_nhap)} ${esc(x.unit || '')} · hạn giao ${dvn(x.han_giao)}</div>
       ${x.pl_hen ? `<div class="${x.con_ngay < 0 || x.tre_han_giao ? 'warn' : 'mut'}">Đã hẹn ${dvn(x.pl_hen)} (${x.con_ngay < 0 ? `quá ${-x.con_ngay} ngày` : `còn ${x.con_ngay} ngày`})</div>` : '<div class="warn">Chưa hẹn</div>'}
       <div class="grid"><label>Còn bao nhiêu ngày<input type="number" inputmode="numeric" min="0" max="120" data-pl-days value="${x.con_ngay !== null && x.con_ngay >= 0 ? x.con_ngay : ''}" /></label>
         <label>Ghi chú<input data-pl-note value="${esc(x.pl_hen_note || '')}" /></label>
